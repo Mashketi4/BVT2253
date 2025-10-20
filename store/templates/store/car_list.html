@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Shop - Каталог автомобилей</title>
+    <style>
+        /* Стили для размытого фона */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: -1;
+        }
+
+        /* Навигация */
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 30px;
+        }
+
+        /* Стили для сетки 3x3 */
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .car-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.4s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .car-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .car-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .car-image-container {
+            height: 220px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .car-card:hover .car-image {
+            transform: scale(1.1);
+        }
+
+        .car-body {
+            padding: 25px;
+        }
+
+        .car-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #2d3748;
+            line-height: 1.3;
+        }
+
+        .car-description {
+            color: #718096;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .car-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c5530;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .car-form {
+            margin-top: 20px;
+        }
+
+        .quantity-input {
+            width: 80px;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-right: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-add-to-cart {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-add-to-cart:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-add-to-cart:active {
+            transform: translateY(-1px);
+        }
+
+        .empty-catalog {
+            text-align: center;
+            padding: 80px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            grid-column: 1 / -1;
+            backdrop-filter: blur(10px);
+        }
+
+        .empty-catalog .h5 {
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .empty-catalog .text-muted {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        /* Сообщения */
+        .messages {
+            max-width: 1200px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+
+        .message {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .cars-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 25px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .cars-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 10px;
+            }
+
+            body {
+                padding: 10px 0;
+            }
+
+            nav {
+                padding: 15px;
+            }
+
+            nav a {
+                margin: 0 10px;
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+
+            .car-body {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cars-grid {
+                gap: 15px;
+            }
+
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            nav a {
+                margin: 5px 0;
+            }
+        }
+
+        /* Анимации */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .car-card {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .car-card:nth-child(1) { animation-delay: 0.1s; }
+        .car-card:nth-child(2) { animation-delay: 0.2s; }
+        .car-card:nth-child(3) { animation-delay: 0.3s; }
+        .car-card:nth-child(4) { animation-delay: 0.4s; }
+        .car-card:nth-child(5) { animation-delay: 0.5s; }
+        .car-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'store:car_list' %}" class="nav-brand">🚗 Car Shop</a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'store:cart_detail' %}">🛒 Корзина</a>
+            <span style="color: white; margin: 0 15px;">👋 Привет, {{ request.user.username }}</span>
+            <a href="{% url 'logout' %}">🚪 Выйти</a>
+        {% else %}
+            <a href="{% url 'login' %}">🔑 Войти</a>
+        {% endif %}
+    </nav>
+
+    <!-- Сообщения -->
+    <div class="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Каталог автомобилей -->
+    <div class="cars-grid">
+        {% for car in cars %}
+        <div class="car-card">
+            <div class="car-image-container">
+                {% if car.image %}
+                    <img src="{{ car.image.url }}" alt="{{ car.name }}" class="car-image">
+                {% else %}
+                    <div style="color: #a0aec0; font-size: 1rem; text-align: center;">
+                        🚗 Нет изображения
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="car-body">
+                <h3 class="car-title">{{ car.name }}</h3>
+                <p class="car-description">{{ car.description|truncatechars:120 }}</p>
+                <div class="car-price">{{ car.price }} ₽</div>
+
+                <form method="post" action="{% url 'store:add_to_cart' car.id %}" class="car-form">
+                    {% csrf_token %}
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <input type="number" name="quantity" value="1" min="1" class="quantity-input" required>
+                        <button type="submit" class="btn-add-to-cart">
+                            🛒 Добавить в корзину
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-catalog">
+            <p class="h5">🚫 Автомобилей нет в наличии</p>
+            <p class="text-muted">Попробуйте зайти позже или добавить автомобили через админку</p>
+            {% if request.user.is_superuser %}
+                <a href="/admin/store/car/add/" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; text-decoration: none; border-radius: 8px; margin-top: 15px; font-weight: 600;">
+                    📝 Добавить автомобиль
+                </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

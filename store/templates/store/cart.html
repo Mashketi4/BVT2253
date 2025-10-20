@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корзина - Car Shop</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: -1;
+        }
+
+        /* Навигация */
+        nav {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+
+        nav a {
+            color: white;
+            margin: 0 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-right: 30px;
+        }
+
+        .cart-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .cart-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .cart-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Стили для элементов корзины */
+        .cart-item {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .cart-item-image {
+            width: 140px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-right: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #2d3748;
+        }
+
+        .cart-item-price {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #2c5530;
+            margin-bottom: 10px;
+        }
+
+        .cart-item-quantity {
+            font-size: 1rem;
+            color: #718096;
+            margin-bottom: 15px;
+        }
+
+        .quantity-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quantity-input-small {
+            width: 80px;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .btn-update {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.3);
+        }
+
+        .btn-remove {
+            background: linear-gradient(135deg, #f56565, #e53e3e);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-left: 20px;
+        }
+
+        .btn-remove:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.3);
+        }
+
+        .cart-total {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-cart .h5 {
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .empty-cart .text-muted {
+            color: #718096;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .btn-continue-shopping {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-continue-shopping:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .back-link a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            padding: 10px 20px;
+            border-radius: 25px;
+        }
+
+        .back-link a:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .cart-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .cart-item-image {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .btn-remove {
+                margin-left: 0;
+                margin-top: 15px;
+            }
+
+            .quantity-form {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'store:car_list' %}" class="nav-brand">🚗 Car Shop</a>
+        {% if request.user.is_authenticated %}
+            <a href="{% url 'store:cart_detail' %}">
+                🛒 Корзина
+                {% if cart and cart.cart_items.count > 0 %}
+                    ({{ cart.cart_items.count }})
+                {% endif %}
+            </a>
+            <span style="color: white; margin: 0 15px;">👋 Привет, {{ request.user.username }}</span>
+            <a href="{% url 'logout' %}">🚪 Выйти</a>
+        {% else %}
+            <a href="{% url 'login' %}">🔑 Войти</a>
+        {% endif %}
+    </nav>
+
+    <!-- Сообщения -->
+    <div class="messages" style="max-width: 1000px; margin: 0 auto 30px; padding: 0 20px;">
+        {% if messages %}
+            {% for message in messages %}
+                <div style="background: rgba(255,255,255,0.95); padding: 20px; border-radius: 15px; margin-bottom: 15px; backdrop-filter: blur(10px); border-left: 4px solid #667eea; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="cart-container">
+        <div class="cart-header">
+            <h1>🛒 Корзина покупок</h1>
+        </div>
+
+        {% if cart_items %}
+            {% for item in cart_items %}
+            <div class="cart-item">
+                {% if item.car.image %}
+                    <img src="{{ item.car.image.url }}" alt="{{ item.car.name }}" class="cart-item-image">
+                {% else %}
+                    <div style="width: 140px; height: 100px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 12px; margin-right: 25px;">
+                        <span style="color: #a0aec0;">🚗 Нет фото</span>
+                    </div>
+                {% endif %}
+
+                <div class="cart-item-details">
+                    <div class="cart-item-title">{{ item.car.name }}</div>
+                    <div class="cart-item-price">{{ item.total_price }} ₽</div>
+                    <div class="cart-item-quantity">Количество: {{ item.quantity }}</div>
+
+                    <form method="post" action="{% url 'store:update_cart_item' item.id %}" class="quantity-form">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input-small">
+                        <button type="submit" class="btn-update">🔄 Обновить</button>
+                    </form>
+                </div>
+
+                <form method="post" action="{% url 'store:remove_from_cart' item.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-remove">🗑️ Удалить</button>
+                </form>
+            </div>
+            {% endfor %}
+
+            <div class="cart-total">
+                💰 Общая сумма: {{ cart.total_price }} ₽
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{% url 'store:car_list' %}" class="btn-continue-shopping">
+                    🚗 Продолжить покупки
+                </a>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <p class="h5">📭 Ваша корзина пуста</p>
+                <p class="text-muted">Добавьте автомобили из каталога, чтобы они появились здесь</p>
+                <a href="{% url 'store:car_list' %}" class="btn-continue-shopping">
+                    🚗 Перейти к каталогу
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="back-link">
+            <a href="{% url 'store:car_list' %}">
+                ← Вернуться в каталог
+            </a>
+        </div>
+    </div>
+</body>
+</html>
